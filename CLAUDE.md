@@ -8,6 +8,7 @@ Reglas confirmadas por el titular. Respétalas en cualquier cambio.
 - Lema de la portada: **«Criterio jurídico. Lectura política. Estrategia aplicada.»**
 - Orden de la profesión: «Abogado · Árbitro · Consultor».
 - Correo de contacto: `martin@cabrera.pe`. Dominio: `https://cabrera.pe/`.
+- Celular (y WhatsApp): `+51 997 362 604`, confirmado para mostrarse en la tarjeta de contacto.
 - Redes: LinkedIn `linkedin.com/in/martcab`, X `@martcab`, Instagram `martcab`, Facebook `martcab`, TikTok `@martcab9`.
 - Gerencia general de ASEPRI: confirmada para mostrarse.
 

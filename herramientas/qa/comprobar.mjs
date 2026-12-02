@@ -177,7 +177,8 @@ for (const w of [720, 512]) {
   const externos = await pg.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(u => !u.startsWith(location.origin)));
   log(!externos.length, 'Tarjeta: sin recursos de terceros ' + externos.join(' | '));
   const vcf = await (await pg.request.get(BASE + '/tarjeta/martin-cabrera.vcf')).text();
-  log(vcf.startsWith('BEGIN:VCARD\r\n') && vcf.trimEnd().endsWith('END:VCARD') && vcf.includes('FN:Martin Cabrera Marchán') && vcf.includes('martin@cabrera.pe') && vcf.includes('PHOTO;'), 'Tarjeta: el .vcf tiene nombre, correo y foto');
+  log(vcf.startsWith('BEGIN:VCARD\r\n') && vcf.trimEnd().endsWith('END:VCARD') && vcf.includes('FN:Martin Cabrera Marchán') && vcf.includes('martin@cabrera.pe') && vcf.includes('PREF:+51997362604') && vcf.includes('PHOTO;'), 'Tarjeta: el .vcf tiene nombre, correo, celular y foto');
+  log(await pg.locator('.actions a[href="tel:+51997362604"]').count() === 1 && await pg.locator('.actions a[href^="https://wa.me/51997362604"]').count() === 1, 'Tarjeta: accesos de llamada y WhatsApp con el número correcto');
   log(vcf.split('\r\n').every(l => Buffer.byteLength(l) <= 75), 'Tarjeta: líneas del .vcf plegadas a 75 octetos');
   log(await pg.locator('a[download]').getAttribute('href') === 'martin-cabrera.vcf', 'Tarjeta: «Guardar contacto» descarga el .vcf');
   const chicos = await pg.evaluate(() => [...document.querySelectorAll('.card a, .card button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map(e => e.textContent.trim()));

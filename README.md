@@ -51,12 +51,12 @@ El script crea la página de cada publicación, el archivo por año con filtros 
 
 `https://cabrera.pe/tarjeta/` es tu tarjeta de presentación digital: se comparte con un enlace o con el QR y permite guardar tu contacto en el teléfono con un toque.
 
-- **Guardar contacto** descarga `tarjeta/martin-cabrera.vcf` (nombre, cargo, IPOC Consultores, correo, sitio, redes y foto).
+- **Guardar contacto** descarga `tarjeta/martin-cabrera.vcf` (nombre, cargo, IPOC Consultores, celular, correo, sitio, redes y foto).
 - **Mostrar QR** abre el código que lleva a la tarjeta; en pantallas anchas el QR aparece al costado. **Compartir** usa el menú del teléfono o copia el enlace.
 - La franja **Última columna** se actualiza sola con `python3 herramientas/publicar.py`, igual que la portada.
 - No carga nada de terceros: fuentes, QR y foto salen del propio dominio.
 
-Para cambiar un dato (por ejemplo, añadir un celular): edita `tarjeta/index.html` y las constantes al inicio de `herramientas/generar_tarjeta.py`, y ejecuta `python3 herramientas/generar_tarjeta.py`. El QR solo cambia si cambia la dirección de la tarjeta; regenerarlo requiere `pip install segno` (el `.vcf` no necesita nada).
+Para cambiar un dato (por ejemplo, el celular): edita `tarjeta/index.html` y las constantes al inicio de `herramientas/generar_tarjeta.py`, y ejecuta `python3 herramientas/generar_tarjeta.py`. El QR solo cambia si cambia la dirección de la tarjeta; regenerarlo requiere `pip install segno` (el `.vcf` no necesita nada).
 
 ## Redes sociales
 

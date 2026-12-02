@@ -24,7 +24,7 @@ NOMBRES, APELLIDOS = 'Martin', 'Cabrera Marchán'
 CARGO = 'Abogado, árbitro y consultor'
 ORGANIZACION = 'IPOC Consultores'
 CORREO = 'martin@cabrera.pe'
-TELEFONO = ''  # formato internacional sin espacios, p. ej. '+51999999999'; vacío = no se incluye
+TELEFONO = '+51997362604'  # formato internacional sin espacios; vacío = no se incluye
 NOTA = 'Gestión pública, asuntos parlamentarios, relaciones interinstitucionales y arbitraje.'
 ENLACES = [  # (etiqueta, dirección)
     ('Sitio web', 'https://cabrera.pe/'),

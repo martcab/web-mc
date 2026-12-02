@@ -80,6 +80,7 @@ em { font-style: normal; background: linear-gradient(transparent 60%, var(--yell
 .actions .mark { font: 900 1.25rem/1 var(--display); font-stretch: 80%; color: var(--blue); transition: color .2s; }
 .actions a:hover { background: var(--blue); border-color: var(--blue); color: var(--white); }
 .actions a:hover .mark { color: var(--white); }
+.actions .mark svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 
 /* Bloques ----------------------------------------------------------------- */
 .block { padding: 30px var(--pad); border-top: 1px solid var(--line); }
