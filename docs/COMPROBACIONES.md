@@ -1,5 +1,13 @@
 # Cambios y comprobaciones
 
+## Revisión 11 — 2 de diciembre de 2026: comprobación del menú móvil
+
+- Las dos comprobaciones que fallaban («la sección destino no queda tapada por el encabezado fijo», a 390 y 360 px) no señalaban un defecto del sitio. Medido en el navegador: al elegir «En medios» en el menú móvil, la sección queda a 86 px del borde, justo bajo el encabezado de 71 px. La prueba medía a los 800 ms, cuando el desplazamiento suave aún no terminaba (tarda cerca de 1,5 s desde que la portada es más larga).
+- Corrección solo en `herramientas/qa/comprobar.mjs`: ahora espera a que el desplazamiento se detenga antes de medir. El sitio no cambia.
+- Comprobaciones: 244 de 244.
+
+---
+
 ## Revisión 10 — 2 de diciembre de 2026: tarjeta sin internet
 
 - **Sin conexión**: la tarjeta se guarda en el teléfono la primera vez que se abre (`tarjeta/sw.js`) y después abre sin internet, con retrato, fuentes, QR y «Guardar contacto». Un aviso indica cuándo no hay conexión y qué sigue funcionando.

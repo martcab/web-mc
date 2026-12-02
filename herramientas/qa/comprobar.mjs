@@ -55,7 +55,9 @@ for (const w of [390, 360]) {
   log(await pg.evaluate(() => document.activeElement.closest('#navegacion') !== null), `${w}px: el foco pasa al primer enlace del menú`);
   await pg.keyboard.press('Escape');
   log(!(await nav.isVisible()) && await pg.evaluate(() => document.activeElement.classList.contains('menu-toggle')), `${w}px: Escape cierra y devuelve el foco al botón`);
-  await btn.click(); await pg.locator('#navegacion a[href="#medios"]').click(); await pg.waitForTimeout(800);
+  await btn.click(); await pg.locator('#navegacion a[href="#medios"]').click();
+  // El desplazamiento suave tarda según el largo de la página: se espera a que se detenga (máx. 6 s).
+  await pg.waitForFunction(() => { const y = Math.round(scrollY); const igual = window.__y === y; window.__y = y; return igual && y > 0; }, null, { polling: 250, timeout: 6000 }).catch(() => {});
   log(!(await nav.isVisible()), `${w}px: elegir un enlace cierra el menú`);
   const top = await pg.evaluate(() => document.querySelector('#medios').getBoundingClientRect().top);
   log(top >= 40 && top < 140, `${w}px: la sección destino no queda tapada por el encabezado fijo (top=${Math.round(top)})`);
