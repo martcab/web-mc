@@ -9,6 +9,7 @@ contenido/publicaciones/*.md. El script genera:
   - feed.xml                      canal RSS
   - sitemap.xml, robots.txt       indicaciones para buscadores
   - index.html                    actualiza los bloques generados de la portada
+  - tarjeta/index.html            actualiza la franja «Última columna» de la tarjeta
 
 Solo usa la biblioteca estándar de Python 3. El resultado son archivos HTML
 que se suben a cualquier alojamiento estático.
@@ -38,6 +39,7 @@ FUENTES = RAIZ / 'contenido' / 'publicaciones'
 SALIDA = RAIZ / 'publicaciones'
 VISTA_PREVIA = SALIDA / '_vista-previa'
 PORTADA = RAIZ / 'index.html'
+TARJETA = RAIZ / 'tarjeta' / 'index.html'
 AUTOR = 'Martin Cabrera Marchán'
 CORREO = 'martin@cabrera.pe'
 # Redes sociales: (nombre, marca corta, dirección)
@@ -515,7 +517,7 @@ def feed(items: list[Publicacion], base: str) -> str:
 
 
 def sitemap(items: list[Publicacion], base: str, filtros: list[str]) -> str:
-    urls = [(base, None), (f'{base}publicaciones/', None)] + [(f'{base}publicaciones/{f}', None) for f in filtros]
+    urls = [(base, None), (f'{base}tarjeta/', None), (f'{base}publicaciones/', None)] + [(f'{base}publicaciones/{f}', None) for f in filtros]
     urls += [(f'{base}publicaciones/{p.slug}.html', p.fecha.iso if p.fecha.completa else None) for p in items]
     filas = '\n'.join(f'  <url><loc>{e(u)}</loc>' + (f'<lastmod>{f}</lastmod>' if f else '') + '</url>' for u, f in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{filas}\n</urlset>\n'
@@ -526,7 +528,7 @@ def reemplazar_bloque(texto: str, nombre: str, contenido: str, sangria: str) -> 
     fin = f'<!-- {nombre}:FIN -->'
     i, f = texto.find(inicio), texto.find(fin)
     if i < 0 or f < 0:
-        raise ValueError(f'index.html: no se encontraron las marcas {nombre}:INICIO / {nombre}:FIN.')
+        raise ValueError(f'No se encontraron las marcas {nombre}:INICIO / {nombre}:FIN.')
     i = texto.index('-->', i) + 3
     return texto[:i] + '\n' + contenido + '\n' + sangria + texto[f:]
 
@@ -561,6 +563,28 @@ def actualizar_portada(items: list[Publicacion]) -> None:
     texto = reemplazar_bloque(texto, 'PUBLICACIONES:ENTREVISTAS',
                               '\n'.join(s + tarjeta_video(p, f'publicaciones/{p.slug}.html') for p in entrevistas) or vacio, s)
     PORTADA.write_text(texto, encoding='utf-8')
+
+
+def actualizar_tarjeta(items: list[Publicacion]) -> None:
+    """Franja «Última columna» de la tarjeta de contacto (tarjeta/index.html)."""
+    if not TARJETA.exists():
+        return
+    s = '        '
+    columnas = [p for p in items if p.tipo == 'columna']
+    archivo = '<a class="text-link" href="../publicaciones/index.html">Todas las publicaciones</a>'
+    if columnas:
+        p = columnas[0]
+        meta = ' · '.join(x for x in ('Última columna', p.fuente, p.fecha.corta() if p.fecha.anio else '') if x)
+        resumen = f'\n{s}<p class="band-dek">{e(p.resumen)}</p>' if p.resumen else ''
+        bloque = (f'{s}<p class="eyebrow">{e(meta)}</p>\n'
+                  f'{s}<h2 id="h-columna"><a href="../publicaciones/{p.slug}.html">{e(p.titulo)}</a></h2>{resumen}\n'
+                  f'{s}<p class="band-links"><a class="text-link" href="../publicaciones/{p.slug}.html">Leer la columna</a>{archivo}</p>')
+    else:
+        bloque = (f'{s}<p class="eyebrow">Publicaciones</p>\n'
+                  f'{s}<h2 id="h-columna">Columnas, entrevistas y opiniones</h2>\n'
+                  f'{s}<p class="band-links">{archivo}</p>')
+    texto = TARJETA.read_text(encoding='utf-8')
+    TARJETA.write_text(reemplazar_bloque(texto, 'TARJETA:COLUMNA', bloque, s), encoding='utf-8')
 
 
 # Principal --------------------------------------------------------------
@@ -616,6 +640,7 @@ def main() -> int:
     (RAIZ / 'sitemap.xml').write_text(sitemap(publicadas, base, filtros), encoding='utf-8')
     (RAIZ / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /publicaciones/_vista-previa/\n\nSitemap: {base}sitemap.xml\n', encoding='utf-8')
     actualizar_portada(publicadas)
+    actualizar_tarjeta(publicadas)
 
     if VISTA_PREVIA.exists():
         shutil.rmtree(VISTA_PREVIA)

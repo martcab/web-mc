@@ -16,6 +16,7 @@ Reglas confirmadas por el titular. Respétalas en cualquier cambio.
 - No inventar cargos, clientes, cifras, reconocimientos, publicaciones ni fechas. Si un dato no está verificado, se deja sin fecha o se pregunta.
 - Publicaciones (columnas, entrevistas, declaraciones, opiniones): un archivo por pieza en `contenido/publicaciones/`; las páginas se generan con `python3 herramientas/publicar.py`. No editar a mano los bloques generados de `index.html` ni la carpeta `publicaciones/`.
 - Tono formal, claro y directo; sin lenguaje genérico de marketing.
+- Tarjeta de contacto (`tarjeta/`, `cabrera.pe/tarjeta/`): sus datos deben coincidir con `herramientas/generar_tarjeta.py`, que genera el `.vcf` y el QR. La franja «Última columna» la genera `publicar.py`. Sin recursos de terceros.
 
 ## Diseño y técnica
 
