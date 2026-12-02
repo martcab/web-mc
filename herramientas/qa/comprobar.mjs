@@ -40,7 +40,7 @@ for (const w of [1440, 1024, 390, 360]) for (const p of pages) {
     const frags = await pg.evaluate(() => [...document.querySelectorAll('a[href*="index.html#"]')].map(a => a.hash));
     if (frags.length) { const home = await b.newPage(); await home.goto(BASE + '/'); for (const f of new Set(frags)) log(await home.$(f) !== null, `${p}: fragmento ${f} existe en portada`); await home.close(); }
   }
-  for (const f of ['/feed.xml', '/sitemap.xml', '/favicon.svg', '/assets/og-martin-cabrera.jpg', '/assets/martin-cabrera-avatar.jpg', '/assets/fonts/archivo-variable.woff2', '/assets/fonts/public-sans-variable.woff2', '/robots.txt', '/tarjeta/martin-cabrera.vcf', '/tarjeta/qr.svg', '/assets/martin-cabrera-contacto-400.jpg']) { const r = await pg.request.get(BASE + f); log(r.ok(), `recurso ${f} → ${r.status()}`); }
+  for (const f of ['/feed.xml', '/sitemap.xml', '/favicon.svg', '/assets/og-martin-cabrera.jpg', '/assets/martin-cabrera-avatar.jpg', '/assets/fonts/archivo-variable.woff2', '/assets/fonts/public-sans-variable.woff2', '/robots.txt', '/tarjeta/martin-cabrera.vcf', '/tarjeta/qr.svg', '/tarjeta/qr-contacto.svg', '/tarjeta/sw.js', '/tarjeta/tarjeta.webmanifest', '/tarjeta/icono-180.png', '/tarjeta/icono-192.png', '/tarjeta/icono-512.png', '/assets/martin-cabrera-contacto-400.jpg']) { const r = await pg.request.get(BASE + f); log(r.ok(), `recurso ${f} → ${r.status()}`); }
   await pg.close();
 }
 
@@ -202,6 +202,32 @@ for (const w of [720, 512]) {
   await ancho.goto(BASE + '/tarjeta/');
   log(await ancho.locator('.scan img').isVisible(), 'Tarjeta en escritorio: el QR se muestra al costado');
   await ancho.close();
+}
+// 10. Tarjeta sin conexión
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 3 });
+  const pg = await ctx.newPage();
+  await pg.goto(BASE + '/tarjeta/', { waitUntil: 'networkidle' });
+  await pg.evaluate(() => navigator.serviceWorker.ready);
+  await pg.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  log(await pg.locator('#offline').isHidden(), 'Tarjeta con conexión: sin aviso de «Sin conexión»');
+  const man = await pg.evaluate(async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json());
+  log(man.display === 'standalone' && man.start_url === './' && man.icons.length === 2, 'Tarjeta: manifiesto para añadirla a la pantalla de inicio');
+  await ctx.setOffline(true);
+  const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  await pg.reload({ waitUntil: 'load' });
+  log(await pg.locator('h1').textContent() === 'Martin Cabrera Marchán' && !errs.length, 'Tarjeta sin conexión: la página abre desde la copia guardada');
+  const est = await pg.evaluate(async () => { await document.fonts.ready; const i = document.querySelector('.portrait img'); return { foto: i.complete && i.naturalWidth > 0, fuentes: document.fonts.check('900 40px Archivo') && document.fonts.check('16px "Public Sans"'), css: getComputedStyle(document.querySelector('.button.primary')).backgroundColor }; });
+  log(est.foto && est.fuentes && est.css === 'rgb(31, 78, 121)', 'Tarjeta sin conexión: retrato, fuentes y estilos disponibles');
+  log(await pg.locator('#offline').isVisible(), 'Tarjeta sin conexión: aviso visible');
+  const vcf = await pg.evaluate(async () => { const r = await fetch('martin-cabrera.vcf'); return r.ok && (await r.text()).includes('END:VCARD'); });
+  log(vcf, 'Tarjeta sin conexión: «Guardar contacto» entrega el .vcf');
+  await pg.locator('#btn-qr').click();
+  const qrOk = () => pg.locator('#qr-img').evaluate(i => i.decode().then(() => i.naturalWidth > 0, () => false));
+  log(await qrOk(), 'Tarjeta sin conexión: QR de la tarjeta visible');
+  await pg.locator('[data-qr="qr-contacto.svg"]').click();
+  log(await qrOk() && await pg.locator('[data-qr="qr-contacto.svg"]').getAttribute('aria-pressed') === 'true' && (await pg.locator('#qr-nota').textContent()).includes('sin internet'), 'Tarjeta sin conexión: QR con el contacto dentro visible y marcado');
+  await ctx.close();
 }
 await b.close();
 console.log(out.join('\n'));

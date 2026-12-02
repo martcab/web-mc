@@ -1,5 +1,15 @@
 # Cambios y comprobaciones
 
+## Revisión 10 — 2 de diciembre de 2026: tarjeta sin internet
+
+- **Sin conexión**: la tarjeta se guarda en el teléfono la primera vez que se abre (`tarjeta/sw.js`) y después abre sin internet, con retrato, fuentes, QR y «Guardar contacto». Un aviso indica cuándo no hay conexión y qué sigue funcionando.
+- **QR «Contacto sin internet»**: segundo código, con el contacto dentro (nombre, cargo, IPOC Consultores, celular, correo y dirección de la tarjeta, sin foto). Los dos códigos se leyeron con un decodificador y devuelven el contenido esperado.
+- **Pantalla de inicio**: manifiesto e iconos con el monograma MC.
+- **Apple Wallet**: no incluido. Un pase de Wallet debe ir firmado con un certificado del Apple Developer Program (cuenta de pago); sin él, el iPhone lo rechaza.
+- Comprobaciones: 242 de 244, incluidas 8 nuevas de uso sin conexión. Las dos que fallan son las mismas del menú móvil de la portada, anteriores a la tarjeta. No probado en un teléfono real.
+
+---
+
 ## Revisión 9 — 2 de diciembre de 2026: tarjeta de contacto
 
 Pediste replicar y mejorar la tarjeta digital de Doris Paredes (`doris-paredes.vercel.app`) en tu dominio.
