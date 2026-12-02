@@ -22,6 +22,7 @@ Abre `http://localhost:8000`. Si el puerto está ocupado, usa otro (`8080`, `800
 | `styles.css` | Diseño, paleta (afín a IPOC: azul, negro, gris, amarillo y rojo sangre), tipografía y adaptación a pantallas. Variables al inicio. |
 | `site.js` | Menú móvil, copia del correo, preparación de la consulta (`mailto:`) y carga de videos al pulsar. |
 | `favicon.svg` | Monograma MC. |
+| `tarjeta/` | **Tarjeta de contacto** en `cabrera.pe/tarjeta/`: página para el teléfono con «Guardar contacto» (`martin-cabrera.vcf`), accesos rápidos, especialidades, última columna, QR (`qr.svg`) y compartir. Estilos y script propios (`tarjeta.css`, `tarjeta.js`). |
 | `assets/` | Retratos de estudio recortados en JPG y WebP (portada y trayectoria), avatar e imagen para redes (`og-martin-cabrera.jpg`). |
 | `assets/originales/` | Fotografías originales sin modificar: los tres retratos de estudio y la foto anterior en el hall. |
 | `assets/fonts/` | Archivo (titulares) y Public Sans (texto), fuentes libres (licencia OFL) alojadas en el propio sitio: no se descargan de servicios externos. |
@@ -31,6 +32,7 @@ Abre `http://localhost:8000`. Si el puerto está ocupado, usa otro (`8080`, `800
 | `herramientas/publicar.py` | Publica el repositorio (Python 3, solo biblioteca estándar). |
 | `herramientas/qa/` | Comprobaciones automáticas con Playwright. |
 | `herramientas/generar_autonomo.py` | Regenera la versión en un solo archivo. |
+| `herramientas/generar_tarjeta.py` | Regenera el contacto `.vcf` (con foto) y el QR de la tarjeta. |
 | `herramientas/armar_sitio.py` | Arma `_site/` con solo los archivos públicos (lo usa GitHub Pages). |
 | `.github/workflows/publicar.yml`, `CNAME` | Publicación automática en GitHub Pages con el dominio `cabrera.pe`. |
 | `docs/` | Benchmark y propuesta de diseño, comprobaciones realizadas, guía de publicaciones y capturas antes/después. |
@@ -44,6 +46,17 @@ Abre `http://localhost:8000`. Si el puerto está ocupado, usa otro (`8080`, `800
 5. Sube los cambios a la rama `main` de GitHub: la web se actualiza sola en uno o dos minutos.
 
 El script crea la página de cada publicación, el archivo por año con filtros por tipo, los bloques de la portada, el RSS y el sitemap. Detalles en `docs/PUBLICACIONES.md`.
+
+## Tarjeta de contacto
+
+`https://cabrera.pe/tarjeta/` es tu tarjeta de presentación digital: se comparte con un enlace o con el QR y permite guardar tu contacto en el teléfono con un toque.
+
+- **Guardar contacto** descarga `tarjeta/martin-cabrera.vcf` (nombre, cargo, IPOC Consultores, celular, correo, sitio, redes y foto).
+- **Mostrar QR** abre el código que lleva a la tarjeta; en pantallas anchas el QR aparece al costado. **Compartir** usa el menú del teléfono o copia el enlace.
+- La franja **Última columna** se actualiza sola con `python3 herramientas/publicar.py`, igual que la portada.
+- No carga nada de terceros: fuentes, QR y foto salen del propio dominio.
+
+Para cambiar un dato (por ejemplo, el celular): edita `tarjeta/index.html` y las constantes al inicio de `herramientas/generar_tarjeta.py`, y ejecuta `python3 herramientas/generar_tarjeta.py`. El QR solo cambia si cambia la dirección de la tarjeta; regenerarlo requiere `pip install segno` (el `.vcf` no necesita nada).
 
 ## Redes sociales
 

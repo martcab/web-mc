@@ -6,7 +6,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8000';
 const out = [];
 const log = (ok, msg) => { out.push((ok ? 'PASS ' : 'FAIL ') + msg); };
 const b = await chromium.launch();
-const pages = ['/', '/publicaciones/', '/publicaciones/columnas.html', '/publicaciones/ganarse-el-voto-pero-tambien-la-confianza.html', '/publicaciones/congreso-y-consensos-en-tiempos-de-crisis.html'];
+const pages = ['/', '/tarjeta/', '/publicaciones/', '/publicaciones/columnas.html', '/publicaciones/ganarse-el-voto-pero-tambien-la-confianza.html', '/publicaciones/congreso-y-consensos-en-tiempos-de-crisis.html'];
 
 // 1. Desbordamiento horizontal y errores de consola en 4 anchos
 for (const w of [1440, 1024, 390, 360]) for (const p of pages) {
@@ -40,7 +40,7 @@ for (const w of [1440, 1024, 390, 360]) for (const p of pages) {
     const frags = await pg.evaluate(() => [...document.querySelectorAll('a[href*="index.html#"]')].map(a => a.hash));
     if (frags.length) { const home = await b.newPage(); await home.goto(BASE + '/'); for (const f of new Set(frags)) log(await home.$(f) !== null, `${p}: fragmento ${f} existe en portada`); await home.close(); }
   }
-  for (const f of ['/feed.xml', '/sitemap.xml', '/favicon.svg', '/assets/og-martin-cabrera.jpg', '/assets/martin-cabrera-avatar.jpg', '/assets/fonts/archivo-variable.woff2', '/assets/fonts/public-sans-variable.woff2', '/robots.txt']) { const r = await pg.request.get(BASE + f); log(r.ok(), `recurso ${f} → ${r.status()}`); }
+  for (const f of ['/feed.xml', '/sitemap.xml', '/favicon.svg', '/assets/og-martin-cabrera.jpg', '/assets/martin-cabrera-avatar.jpg', '/assets/fonts/archivo-variable.woff2', '/assets/fonts/public-sans-variable.woff2', '/robots.txt', '/tarjeta/martin-cabrera.vcf', '/tarjeta/qr.svg', '/assets/martin-cabrera-contacto-400.jpg']) { const r = await pg.request.get(BASE + f); log(r.ok(), `recurso ${f} → ${r.status()}`); }
   await pg.close();
 }
 
@@ -169,6 +169,39 @@ for (const w of [720, 512]) {
   const ctx = await b.newContext({ reducedMotion: 'reduce' }); const pg = await ctx.newPage(); await pg.goto(BASE + '/');
   log(await pg.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior) === 'auto', 'prefers-reduced-motion: desplazamiento sin animación');
   await ctx.close();
+}
+// 9. Tarjeta de contacto
+{
+  const pg = await b.newPage({ viewport: { width: 390, height: 800 } });
+  await pg.goto(BASE + '/tarjeta/', { waitUntil: 'networkidle' });
+  const externos = await pg.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(u => !u.startsWith(location.origin)));
+  log(!externos.length, 'Tarjeta: sin recursos de terceros ' + externos.join(' | '));
+  const vcf = await (await pg.request.get(BASE + '/tarjeta/martin-cabrera.vcf')).text();
+  log(vcf.startsWith('BEGIN:VCARD\r\n') && vcf.trimEnd().endsWith('END:VCARD') && vcf.includes('FN:Martin Cabrera Marchán') && vcf.includes('martin@cabrera.pe') && vcf.includes('PREF:+51997362604') && vcf.includes('PHOTO;'), 'Tarjeta: el .vcf tiene nombre, correo, celular y foto');
+  log(await pg.locator('.actions a[href="tel:+51997362604"]').count() === 1 && await pg.locator('.actions a[href^="https://wa.me/51997362604"]').count() === 1, 'Tarjeta: accesos de llamada y WhatsApp con el número correcto');
+  log(vcf.split('\r\n').every(l => Buffer.byteLength(l) <= 75), 'Tarjeta: líneas del .vcf plegadas a 75 octetos');
+  log(await pg.locator('a[download]').getAttribute('href') === 'martin-cabrera.vcf', 'Tarjeta: «Guardar contacto» descarga el .vcf');
+  const chicos = await pg.evaluate(() => [...document.querySelectorAll('.card a, .card button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map(e => e.textContent.trim()));
+  log(!chicos.length, 'Tarjeta: áreas táctiles de al menos 44 px ' + chicos.join(' | '));
+  await pg.locator('#btn-qr').click();
+  log(await pg.locator('#qr-dialog').evaluate(d => d.open) && await pg.locator('#qr-dialog img').evaluate(i => i.complete && i.naturalWidth > 0), 'Tarjeta: «Mostrar QR» abre el diálogo con el código');
+  await pg.keyboard.press('Escape');
+  log(!(await pg.locator('#qr-dialog').evaluate(d => d.open)) && await pg.evaluate(() => document.activeElement.id === 'btn-qr'), 'Tarjeta: Escape cierra el QR y devuelve el foco al botón');
+  await pg.close();
+  const ctx = await b.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 390, height: 800 } });
+  const pg2 = await ctx.newPage(); await pg2.goto(BASE + '/tarjeta/');
+  await pg2.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  await pg2.locator('#btn-share').click(); await pg2.waitForTimeout(300);
+  log(await pg2.evaluate(() => navigator.clipboard.readText()) === 'https://cabrera.pe/tarjeta/' && (await pg2.locator('#share-label').textContent()) === 'Enlace copiado', 'Tarjeta: sin menú de compartir, copia el enlace y lo confirma');
+  await ctx.close();
+  const sinJs = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
+  const pg3 = await sinJs.newPage(); await pg3.goto(BASE + '/tarjeta/');
+  log(!(await pg3.locator('#btn-qr').isVisible()) && !(await pg3.locator('#btn-share').isVisible()) && await pg3.locator('a[download]').isVisible(), 'Tarjeta sin JS: se ocultan QR y compartir; «Guardar contacto» sigue disponible');
+  await sinJs.close();
+  const ancho = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await ancho.goto(BASE + '/tarjeta/');
+  log(await ancho.locator('.scan img').isVisible(), 'Tarjeta en escritorio: el QR se muestra al costado');
+  await ancho.close();
 }
 await b.close();
 console.log(out.join('\n'));

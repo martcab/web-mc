@@ -1,5 +1,17 @@
 # Cambios y comprobaciones
 
+## Revisión 9 — 2 de diciembre de 2026: tarjeta de contacto
+
+Pediste replicar y mejorar la tarjeta digital de Doris Paredes (`doris-paredes.vercel.app`) en tu dominio.
+
+- **Nueva página `cabrera.pe/tarjeta/`**: retrato, nombre, lema, «Guardar contacto» (`.vcf` con foto), «Conversemos» (correo), accesos rápidos, las cuatro especialidades, franja con la última columna, lista de contacto y redes, QR y compartir.
+- **Mejoras sobre la referencia**: dominio y correo propios; diseño del sitio (Archivo y Public Sans, azul IPOC, resaltador amarillo); ninguna descarga de terceros (la referencia carga fuentes de Google); QR vectorial; QR visible al costado en pantallas anchas; la última columna se actualiza sola; el `.vcf` incluye sitio, publicaciones y las cinco redes; sin saludo de evento con fecha de caducidad; QR y compartir se ocultan si no hay JavaScript.
+- **Celular** (+51 997 362 604, indicado por ti): botón «Conversemos por WhatsApp», accesos de WhatsApp y «Llamar», fila en la lista de contacto y número en el `.vcf`.
+- Enlace a la tarjeta desde la portada (contacto y pie). Añadida al sitemap y a la carpeta pública.
+- Comprobaciones: 228 de 230 correctas, incluidas las 11 nuevas de la tarjeta. Las dos que fallan («la sección destino no queda tapada por el encabezado fijo», menú móvil a 390 y 360 px) fallan igual en la revisión anterior sin estos cambios, con el Chromium de esta sesión; no las toca la tarjeta y quedan por revisar.
+
+---
+
 ## Revisión 8 — 9 de octubre de 2026: diseño «Tribuna» con colores «Despacho»
 
 Elegiste la estructura de la propuesta A con los colores de la B (lienzo de propuestas en Claude Design).

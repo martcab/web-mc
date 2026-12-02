@@ -18,7 +18,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / '_site'
 ARCHIVOS = ['index.html', 'styles.css', 'site.js', 'favicon.svg', 'feed.xml', 'sitemap.xml', 'robots.txt', 'CNAME']
-CARPETAS = ['assets', 'publicaciones']
+CARPETAS = ['assets', 'publicaciones', 'tarjeta']
 EXCLUIR = shutil.ignore_patterns('_vista-previa', 'originales', '.DS_Store')
 
 
