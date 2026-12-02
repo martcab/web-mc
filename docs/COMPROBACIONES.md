@@ -1,5 +1,14 @@
 # Cambios y comprobaciones
 
+## Revisión 9 — 2 de diciembre de 2026: espera de la prueba del menú móvil
+
+`herramientas/qa/comprobar.mjs` reportaba dos fallos en el bloque «3. Menú móvil» (390 y 360 px): «la sección destino no queda tapada por el encabezado fijo (top=346 / top=364)». Era un defecto de la prueba, no del sitio.
+
+- **Causa:** la prueba medía 800 ms después de pulsar «Medios», pero el desplazamiento suave (`scroll-behavior: smooth`) recorre unos 5000 px en la portada móvil y tarda alrededor de 1 s. Medido a 390 px: 346 px a los 800 ms, 86 px a los 1200 ms y estable hasta los 5 s. Los 86 px son los esperados (encabezado de 70 px + 1rem de `scroll-padding-top`).
+- **Descartado:** que cerrar el menú cambie la altura de la página. El menú es `position: absolute` y la altura del documento no varía (12 018 px antes y después). Con `prefers-reduced-motion: reduce` la sección queda en 86 px de inmediato.
+- **Corrección:** la prueba ya no espera un tiempo fijo; espera a que la posición de desplazamiento deje de cambiar (300 ms quieta, máximo 5 s) y aplica la misma exigencia (entre 40 y 140 px). No se tocó `site.js` ni `styles.css`.
+- **Resultado:** 195 de 195 comprobaciones correctas sobre `_site/`.
+
 ## Revisión 8 — 9 de octubre de 2026: diseño «Tribuna» con colores «Despacho»
 
 Elegiste la estructura de la propuesta A con los colores de la B (lienzo de propuestas en Claude Design).

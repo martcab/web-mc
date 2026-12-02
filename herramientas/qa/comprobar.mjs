@@ -45,6 +45,16 @@ for (const w of [1440, 1024, 390, 360]) for (const p of pages) {
 }
 
 // 3. Menú móvil
+// El desplazamiento suave (scroll-behavior: smooth) tarda según la distancia: en la portada, ~1 s
+// hasta #medios. Se espera a que la posición deje de cambiar (300 ms quieta, máx. 5 s), no un tiempo fijo.
+const scrollSettled = async pg => {
+  let prev = -1, still = 0;
+  for (let i = 0; i < 50 && still < 3; i++) {
+    await pg.waitForTimeout(100);
+    const y = await pg.evaluate(() => window.scrollY);
+    still = y === prev ? still + 1 : 0; prev = y;
+  }
+};
 for (const w of [390, 360]) {
   const pg = await b.newPage({ viewport: { width: w, height: 800 } });
   await pg.goto(BASE + '/');
@@ -55,7 +65,7 @@ for (const w of [390, 360]) {
   log(await pg.evaluate(() => document.activeElement.closest('#navegacion') !== null), `${w}px: el foco pasa al primer enlace del menú`);
   await pg.keyboard.press('Escape');
   log(!(await nav.isVisible()) && await pg.evaluate(() => document.activeElement.classList.contains('menu-toggle')), `${w}px: Escape cierra y devuelve el foco al botón`);
-  await btn.click(); await pg.locator('#navegacion a[href="#medios"]').click(); await pg.waitForTimeout(800);
+  await btn.click(); await pg.locator('#navegacion a[href="#medios"]').click(); await scrollSettled(pg);
   log(!(await nav.isVisible()), `${w}px: elegir un enlace cierra el menú`);
   const top = await pg.evaluate(() => document.querySelector('#medios').getBoundingClientRect().top);
   log(top >= 40 && top < 140, `${w}px: la sección destino no queda tapada por el encabezado fijo (top=${Math.round(top)})`);
