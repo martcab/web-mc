@@ -3,6 +3,7 @@
 
   tarjeta/martin-cabrera.vcf   contacto para «Guardar contacto» (vCard 3.0, con foto)
   tarjeta/qr.svg               código QR que abre la tarjeta
+  tarjeta/qr-contacto.svg      código QR con el contacto dentro (sirve sin internet)
 
 Ejecútalo solo cuando cambie un dato de contacto o la dirección de la tarjeta:
 
@@ -81,6 +82,21 @@ def vcard() -> str:
     return '\r\n'.join(plegar(linea) for linea in lineas) + '\r\n'
 
 
+def vcard_breve() -> str:
+    """Contacto mínimo para el QR sin internet: cuanto más corto, más fácil de escanear."""
+    lineas = [
+        'BEGIN:VCARD', 'VERSION:3.0',
+        f'N:{escapar(APELLIDOS)};{escapar(NOMBRES)}',
+        f'FN:{escapar(NOMBRES + " " + APELLIDOS)}',
+        f'ORG:{escapar(ORGANIZACION)}',
+        f'TITLE:{escapar(CARGO)}',
+    ]
+    if TELEFONO:
+        lineas.append(f'TEL;TYPE=CELL:{TELEFONO}')
+    lineas += [f'EMAIL:{CORREO}', f'URL:{URL_TARJETA}', 'END:VCARD']
+    return '\r\n'.join(lineas) + '\r\n'
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     destino = SALIDA / 'martin-cabrera.vcf'
@@ -95,6 +111,11 @@ def main() -> None:
     segno.make(URL_TARJETA, error='m').save(str(qr), kind='svg', border=2, dark='#15191e', light='#ffffff',
                                              xmldecl=False, svgclass=None, lineclass=None, omitsize=True)
     print(f'{qr.relative_to(RAIZ)}: abre {URL_TARJETA}')
+    contacto = segno.make(vcard_breve().encode('utf-8'), error='l', micro=False)
+    qr2 = SALIDA / 'qr-contacto.svg'
+    contacto.save(str(qr2), kind='svg', border=2, dark='#15191e', light='#ffffff',
+                  xmldecl=False, svgclass=None, lineclass=None, omitsize=True)
+    print(f'{qr2.relative_to(RAIZ)}: contacto sin internet (QR versión {contacto.version})')
 
 
 if __name__ == '__main__':

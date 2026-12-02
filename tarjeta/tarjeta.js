@@ -1,5 +1,5 @@
 'use strict';
-/* Tarjeta de contacto — QR y compartir. Sin dependencias.
+/* Tarjeta de contacto — QR, uso sin conexión y compartir. Sin dependencias.
    Los botones nacen ocultos en el HTML: sin JavaScript no se muestran
    controles que no funcionarían. */
 
@@ -16,6 +16,28 @@ if (dialogo && botonQr && typeof dialogo.showModal === 'function') {
   // Clic en el fondo oscuro (fuera del contenido) cierra el diálogo.
   dialogo.addEventListener('click', event => { if (event.target === dialogo) dialogo.close(); });
   dialogo.addEventListener('close', () => botonQr.focus());
+
+  // Dos códigos: uno abre la tarjeta; el otro lleva el contacto dentro y no necesita internet.
+  const imagen = document.getElementById('qr-img');
+  const nota = document.getElementById('qr-nota');
+  const modos = [...dialogo.querySelectorAll('[data-qr]')];
+  modos.forEach(boton => boton.addEventListener('click', () => {
+    modos.forEach(otro => otro.setAttribute('aria-pressed', String(otro === boton)));
+    imagen.src = boton.dataset.qr;
+    imagen.alt = boton.dataset.alt;
+    nota.textContent = boton.dataset.nota;
+  }));
+}
+
+/* Sin conexión ----------------------------------------------------------- */
+// sw.js guarda la tarjeta en el teléfono; aquí solo se registra y se avisa del estado.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const avisoSinConexion = document.getElementById('offline');
+if (avisoSinConexion) {
+  const actualizar = () => { avisoSinConexion.hidden = navigator.onLine; };
+  window.addEventListener('online', actualizar);
+  window.addEventListener('offline', actualizar);
+  actualizar();
 }
 
 /* Compartir -------------------------------------------------------------- */

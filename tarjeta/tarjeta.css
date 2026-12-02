@@ -52,6 +52,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blood); outline
 .brand-name > span { display: block; font: 600 .58rem/1.5 var(--sans); letter-spacing: .14em; margin-top: 3px; color: var(--grey); }
 .masthead-link { display: inline-flex; align-items: flex-end; min-height: 44px; font-size: .85rem; font-weight: 700; border-bottom: 3px solid var(--yellow); padding-bottom: 6px; white-space: nowrap; }
 
+.offline { padding: 10px var(--pad); background: var(--ink); color: var(--white); font-size: .82rem; line-height: 1.45; border-bottom: 3px solid var(--yellow); }
+
 /* Retrato ----------------------------------------------------------------- */
 .portrait { aspect-ratio: 1 / 1; background: #84868f; overflow: hidden; border-bottom: 6px solid var(--blue); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; }
@@ -128,6 +130,11 @@ dialog::backdrop { background: rgba(21, 25, 30, .78); }
 .qr-wrap img { width: 100%; max-width: 280px; height: auto; margin: 16px auto 0; }
 .scan-url { margin-top: 10px; font-size: .9rem; font-weight: 700; letter-spacing: .02em; }
 .qr-wrap .button { margin-top: 18px; }
+.qr-wrap .scan-url { font-weight: 600; font-size: .86rem; line-height: 1.45; min-height: 2.9em; text-wrap: balance; }
+.qr-modes { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border: 2px solid var(--ink); }
+.qr-modes button { min-height: 46px; padding: 8px 6px; border: 0; background: var(--white); color: var(--ink); font-weight: 700; font-size: .84rem; line-height: 1.2; }
+.qr-modes button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.qr-modes button:focus-visible { outline-offset: -5px; outline-color: var(--yellow); }
 
 /* Pantallas pequeñas ------------------------------------------------------- */
 @media (max-width: 360px) {

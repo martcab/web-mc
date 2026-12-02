@@ -55,6 +55,10 @@ El script crea la página de cada publicación, el archivo por año con filtros 
 - **Mostrar QR** abre el código que lleva a la tarjeta; en pantallas anchas el QR aparece al costado. **Compartir** usa el menú del teléfono o copia el enlace.
 - La franja **Última columna** se actualiza sola con `python3 herramientas/publicar.py`, igual que la portada.
 - No carga nada de terceros: fuentes, QR y foto salen del propio dominio.
+- **Funciona sin internet** después de abrirla una vez con conexión: `tarjeta/sw.js` guarda en el teléfono la página, los estilos, las fuentes, el retrato, los QR y el contacto. Sin conexión siguen sirviendo «Guardar contacto» y los QR; WhatsApp, correo y enlaces necesitan internet.
+- **Dos QR**: «Abrir tarjeta» lleva a la página; «Contacto sin internet» (`qr-contacto.svg`) lleva el contacto dentro del propio código, así que se guarda aunque ninguno de los dos teléfonos tenga señal.
+- **Pantalla de inicio**: `tarjeta.webmanifest` y los iconos `icono-*.png` permiten añadirla como un ícono más (Compartir → «Agregar a inicio» en iPhone; menú → «Agregar a la pantalla principal» en Android).
+- Si cambias la lista de archivos de la tarjeta, sube el número de `VERSION` en `tarjeta/sw.js`.
 
 Para cambiar un dato (por ejemplo, el celular): edita `tarjeta/index.html` y las constantes al inicio de `herramientas/generar_tarjeta.py`, y ejecuta `python3 herramientas/generar_tarjeta.py`. El QR solo cambia si cambia la dirección de la tarjeta; regenerarlo requiere `pip install segno` (el `.vcf` no necesita nada).
 
